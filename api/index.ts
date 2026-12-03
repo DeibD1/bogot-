@@ -26,13 +26,16 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const app = await obtenerApp()
     app(req as never, res as never)
   } catch (e) {
+    // DIAGNÓSTICO TEMPORAL: muestra el motivo real en lugar de FUNCTION_INVOCATION_FAILED.
     console.error('Error iniciando la función:', e)
     res.statusCode = 500
     res.setHeader('Content-Type', 'application/json')
     res.end(
       JSON.stringify({
         estado: 'error',
-        mensaje: 'Error de inicio: ' + (e instanceof Error ? e.message : String(e))
+        mensaje: 'Error de inicio: ' + (e instanceof Error ? e.message : String(e)),
+        gestorDbUrlDefinida: Boolean(process.env.GESTOR_DB_URL),
+        jwtSecretDefinido: Boolean(process.env.JWT_SECRET)
       })
     )
   }
