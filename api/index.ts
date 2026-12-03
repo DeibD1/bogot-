@@ -22,6 +22,18 @@ function obtenerApp(): Promise<Express> {
 }
 
 export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const app = await obtenerApp()
-  app(req as never, res as never)
+  try {
+    const app = await obtenerApp()
+    app(req as never, res as never)
+  } catch (e) {
+    console.error('Error iniciando la función:', e)
+    res.statusCode = 500
+    res.setHeader('Content-Type', 'application/json')
+    res.end(
+      JSON.stringify({
+        estado: 'error',
+        mensaje: 'Error de inicio: ' + (e instanceof Error ? e.message : String(e))
+      })
+    )
+  }
 }
