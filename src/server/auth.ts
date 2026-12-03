@@ -138,24 +138,28 @@ export function crearRutasAuth(ctx: Contexto): Router {
   )
 
   // POST /api/auth/verificar-codigo  -> { estado:'ok', token, sesion } | 401
-  router.post(
-    '/verificar-codigo',
-    asyncHandler(async (req, res) => {
+  // POST /api/auth/verificar-codigo  -> { estado:'ok', token, sesion } | 401
+router.post(
+  '/verificar-codigo',
+  asyncHandler(async (req, res) => {
+    const { email, codigo } = (req.body ?? {}) as { email?: string; codigo?: string }
+    const correo = (email ?? '').trim().toLowerCase()
+
     const v = verificarCodigo2fa(correo, codigo ?? '')
-      if (v.ok === false) {
-        const error = v as { ok: false; mensaje: string }
-        res.status(401).json({ estado: 'error', mensaje: error.mensaje })
-        return
-      }
-      const s = ctx.pendientes2fa.get(correo)
-      if (!s) {
-        res.status(401).json({ estado: 'error', mensaje: 'La verificación expiró. Vuelve a iniciar sesión.' })
-        return
-      }
-      ctx.pendientes2fa.delete(correo)
-      res.json({ estado: 'ok', token: firmarToken(s), sesion: s })
-    })
-  )
+    if (v.ok === false) {
+      const error = v as { ok: false; mensaje: string }
+      res.status(401).json({ estado: 'error', mensaje: error.mensaje })
+      return
+    }
+    const s = ctx.pendientes2fa.get(correo)
+    if (!s) {
+      res.status(401).json({ estado: 'error', mensaje: 'La verificación expiró. Vuelve a iniciar sesión.' })
+      return
+    }
+    ctx.pendientes2fa.delete(correo)
+    res.json({ estado: 'ok', token: firmarToken(s), sesion: s })
+  })
+)
 
   return router
 }
